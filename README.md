@@ -49,14 +49,59 @@ php mucrm migrate
 # sirva a pasta pelo Apache com mod_rewrite (ex.: XAMPP); o .htaccess já vem pronto
 ```
 
-| Comando            | Descrição                                |
-|--------------------|------------------------------------------|
-| `mucrm new <nome>` | Cria o projeto na pasta `<nome>`         |
-| `mucrm --version`  | Mostra a versão do instalador            |
-| `mucrm --help`     | Mostra a ajuda                           |
+| Comando            | Descrição                                                    |
+|--------------------|--------------------------------------------------------------|
+| `mucrm new <nome>` | Cria o projeto na pasta `<nome>`                             |
+| `mucrm about`      | Versão do installer, PHP, Composer, sistema, terminal e links |
+| `mucrm --version`  | Mostra a versão do instalador                                |
+| `mucrm --help`     | Mostra a ajuda                                               |
+
+| Opção             | Descrição                                                     |
+|-------------------|---------------------------------------------------------------|
+| `-v`, `--verbose` | `new`: mostra a saída completa do Composer, em vez das etapas |
+| `--no-ansi`       | Sem cores nem animações (logs, CI)                            |
+| `--ansi`          | Força cores mesmo com a saída redirecionada                   |
 
 Os comandos do framework (`migrate`, `make:model`, `cron:run`...) são do CLI de cada
 projeto: rode `php mucrm` dentro da pasta do projeto.
+
+### O que aparece no terminal
+
+```text
+  ███╗   ███╗██╗   ██╗ ██████╗██████╗ ███╗   ███╗
+  ████╗ ████║██║   ██║██╔════╝██╔══██╗████╗ ████║
+  ██╔████╔██║██║   ██║██║     ██████╔╝██╔████╔██║
+  ██║╚██╔╝██║██║   ██║██║     ██╔══██╗██║╚██╔╝██║
+  ██║ ╚═╝ ██║╚██████╔╝╚██████╗██║  ██║██║ ╚═╝ ██║
+  ╚═╝     ╚═╝ ╚═════╝  ╚═════╝╚═╝  ╚═╝╚═╝     ╚═╝
+  G A M E   F R A M E W O R K
+
+  MUCRM Framework Installer                v1.1.0
+  ───────────────────────────────────────────────
+
+  Criando a aplicação meu-projeto...
+
+  ✓ PHP 8.2.12
+  ✓ Composer 2.10.3                                           0.2s
+  ✓ Pasta ./meu-projeto disponível
+  ✓ MUCRM Skeleton v1.0.0 baixado                             3.4s
+  ✓ Dependências resolvidas (5 pacotes)                       0.4s
+  ⠦ Instalando dependências  3/5  symfony/var-dumper          0.4s
+```
+
+As etapas e contadores vêm do que o próprio Composer anuncia durante o `create-project`
+(nada é simulado). A saída dele vai para um log; se algo falhar, aparecem a etapa que
+falhou, a causa provável, as últimas linhas do Composer e o caminho do log completo.
+
+### Terminais
+
+- **Windows Terminal, VS Code, terminais de Linux/macOS com UTF-8:** cores, símbolos
+  Unicode e animação.
+- **PowerShell/CMD no console clássico do Windows:** cores (Windows 10+) e símbolos ASCII.
+- **Console sem suporte a ANSI:** sem cores; a animação usa só `\r`.
+- **Saída redirecionada, CI (`CI=true`) ou `--no-ansi`:** sem animação; só as linhas de
+  resultado de cada etapa.
+- **`NO_COLOR`:** desliga as cores (https://no-color.org).
 
 ### O que o `mucrm new` confere
 
@@ -69,7 +114,9 @@ projeto: rode `php mucrm` dentro da pasta do projeto.
 
 Se o Composer falhar (rede, pacote não encontrado, dependências, requisitos do PHP) ou a
 instalação for interrompida com Ctrl+C, a mensagem indica a causa provável e a pasta criada
-por essa execução é removida. Pastas que já existiam nunca são tocadas.
+por essa execução é removida. Pastas que já existiam nunca são tocadas. O log da instalação
+fica na pasta temporária do sistema (`mucrm-new-<nome>-*.log`) quando há falha e é apagado
+quando dá certo.
 
 Códigos de saída: `0` sucesso, `1` falha, `2` uso inválido, `130` interrompido.
 
