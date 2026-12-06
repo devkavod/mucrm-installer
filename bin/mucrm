@@ -1,0 +1,47 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * MUCRM Installer — uso:
+ *   mucrm new meu-projeto
+ *
+ * Este arquivo só confere a versão do PHP e carrega as classes; o trabalho fica
+ * em src/Installer.php e src/Commands/NewCommand.php.
+ */
+
+// Checado antes de carregar qualquer classe, para a mensagem sair legível mesmo em PHP antigo.
+if (PHP_VERSION_ID < 80100) {
+    fwrite(STDERR, 'O MUCRM Installer requer PHP 8.1 ou superior. Versão atual: ' . PHP_VERSION . PHP_EOL);
+    exit(1);
+}
+
+$autoloaded = false;
+
+foreach ([
+    $GLOBALS['_composer_autoload_path'] ?? null, // proxy de vendor/bin (Composer 2.2+)
+    __DIR__ . '/../vendor/autoload.php',         // repositório clonado, depois de composer install
+    __DIR__ . '/../../../autoload.php',          // instalado como dependência (composer global require)
+] as $autoload) {
+    if (is_string($autoload) && is_file($autoload)) {
+        require $autoload;
+        $autoloaded = true;
+        break;
+    }
+}
+
+if (!$autoloaded) {
+    // O pacote não tem dependências: sem autoload do Composer, as classes são carregadas direto.
+    spl_autoload_register(static function (string $class): void {
+        $prefix = 'MUCRM\\Installer\\';
+
+        if (str_starts_with($class, $prefix)) {
+            $file = __DIR__ . '/../src/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
+
+            if (is_file($file)) {
+                require $file;
+            }
+        }
+    });
+}
+
+exit((new MUCRM\Installer\Installer())->run($argv));

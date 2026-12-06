@@ -1,0 +1,42 @@
+{
+    "name": "devkavod/mucrm-installer",
+    "description": "Instalador do MUCRM Game Framework: cria novos projetos com `mucrm new`.",
+    "type": "library",
+    "license": "MIT",
+    "homepage": "https://mucrm.com.br",
+    "keywords": [
+        "mucrm",
+        "installer",
+        "skeleton",
+        "framework",
+        "game-framework"
+    ],
+    "authors": [
+        {
+            "name": "André Junior de Souza",
+            "email": "ajdesigneroficial@gmail.com",
+            "role": "Developer"
+        }
+    ],
+    "support": {
+        "docs": "https://mucrm.com.br/docs",
+        "issues": "https://github.com/devkavod/mucrm-installer/issues",
+        "source": "https://github.com/devkavod/mucrm-installer"
+    },
+    "require": {
+        "php": "^8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "MUCRM\\Installer\\": "src/"
+        }
+    },
+    "bin": [
+        "bin/mucrm"
+    ],
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

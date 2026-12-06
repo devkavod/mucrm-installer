@@ -1,0 +1,8 @@
+* text=auto
+
+# O binário precisa de LF para o shebang funcionar em Linux/macOS.
+bin/mucrm text eol=lf
+
+# Fora do pacote baixado pelo Composer.
+/.gitattributes export-ignore
+/.gitignore export-ignore
