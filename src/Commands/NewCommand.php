@@ -696,7 +696,7 @@ final class NewCommand
 
         $source = str_replace($old, $new, $source);
         $source = str_replace(
-            'Página inicial: renderiza themes/{tema}/php/home.mucrm.php dentro de _layouts/app.',
+            ['Página inicial: renderiza themes/{tema}/home.mucrm.php dentro de _layouts/app.', 'Página inicial: renderiza themes/{tema}/php/home.mucrm.php dentro de _layouts/app.'],
             'Página inicial: a página Welcome do Inertia (themes/{tema}/' . $this->stack . '/pages/Welcome).',
             $source
         );
