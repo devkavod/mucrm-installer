@@ -607,7 +607,7 @@ final class NewCommand
         if ($keyMissing) {
             $o->line();
             $o->warning('A app_key ficou vazia em config/system.php. Gere uma com:');
-            $o->hint('php -r "echo bin2hex(random_bytes(32));"');
+            $o->hint("cd {$name} && php mucrm key:generate");
         }
 
         if ($this->facts['advisories'] > 0) {
