@@ -5,6 +5,7 @@ namespace MUCRM\Installer\Commands;
 use MUCRM\Installer\Console\Banner;
 use MUCRM\Installer\Console\Output;
 use MUCRM\Installer\Console\Progress;
+use MUCRM\Installer\Console\Terminal;
 use MUCRM\Installer\Installer;
 use MUCRM\Installer\Support\Composer;
 use MUCRM\Installer\Support\Filesystem;
@@ -19,7 +20,9 @@ use MUCRM\Installer\Support\Process;
  * A saída do Composer vai para um log; as etapas mostradas na tela são as que o próprio
  * Composer anuncia nesse log (nada é simulado). Com --verbose, a saída dele aparece inteira.
  *
- * Com --vue ou --react, roda "php mucrm inertia:install <stack>" no projeto criado.
+ * Stack das views: php (padrão), vue ou react, por --php, --vue, --react ou --stack=; num
+ * terminal, sem nenhuma dessas opções, o instalador pergunta. Com vue ou react, roda
+ * "php mucrm publish:inertia <stack>" no projeto criado e a home passa a usar a página Welcome.
  */
 final class NewCommand
 {
@@ -38,7 +41,9 @@ final class NewCommand
 
     private bool $interrupted = false;
 
-    /** Frontend Inertia pedido (--vue / --react), ou null. */
+    private const STACKS = ['php' => 'PHP', 'vue' => 'Vue', 'react' => 'React'];
+
+    /** Stack escolhida (php, vue ou react); null até ser escolhida (php é o padrão). */
     private ?string $stack = null;
 
     private Progress $progress;
@@ -73,12 +78,18 @@ final class NewCommand
                 continue;
             }
 
-            if ($arg === '--vue' || $arg === '--react') {
-                if ($this->stack !== null && $this->stack !== substr($arg, 2)) {
-                    return $this->invalid('Escolha só um frontend: --vue ou --react.');
+            if (in_array($arg, ['--php', '--vue', '--react'], true) || str_starts_with($arg, '--stack=')) {
+                $stack = strtolower(str_starts_with($arg, '--stack=') ? substr($arg, 8) : substr($arg, 2));
+
+                if (!isset(self::STACKS[$stack])) {
+                    return $this->invalid("Stack inválida: {$stack}. Use php, vue ou react.");
                 }
 
-                $this->stack = substr($arg, 2);
+                if ($this->stack !== null && $this->stack !== $stack) {
+                    return $this->invalid('Escolha só uma stack: php, vue ou react.');
+                }
+
+                $this->stack = $stack;
                 continue;
             }
 
@@ -125,6 +136,8 @@ final class NewCommand
         if (!is_writable($cwd)) {
             return $this->fail("Sem permissão de escrita em {$cwd}.");
         }
+
+        $this->stack ??= $this->askStack();
 
         $this->output->line('  Criando a aplicação ' . $this->output->style($name, 'white', 'bold') . $this->output->style('...', 'muted'));
         $this->output->line();
@@ -317,23 +330,24 @@ final class NewCommand
             return Installer::FAILURE;
         }
 
-        if ($this->stack !== null) {
+        if ($this->stack !== 'php') {
             $this->progress->done('Engine verificado');
-            $label = $this->stack === 'vue' ? 'Vue' : 'React';
-            $this->progress->start("Instalando Inertia + {$label}");
+            $label = self::STACKS[$this->stack];
+            $this->progress->start("Publicando Inertia + {$label}");
 
-            [$inertiaCode, $inertiaOutput] = Process::capture([PHP_BINARY, 'mucrm', 'inertia:install', $this->stack], $target);
+            [$inertiaCode, $inertiaOutput] = Process::capture([PHP_BINARY, 'mucrm', 'publish:inertia', $this->stack], $target);
 
             if ($inertiaCode !== 0) {
                 $this->progress->fail();
-                $this->report('ERRO', 'red', "O projeto foi criado, mas \"php mucrm inertia:install {$this->stack}\" falhou.", null, $inertiaOutput, null);
+                $this->report('ERRO', 'red', "O projeto foi criado, mas \"php mucrm publish:inertia {$this->stack}\" falhou.", null, $inertiaOutput, null);
                 $this->output->hint("A pasta {$name} foi mantida para análise.");
                 $this->output->line();
 
                 return Installer::FAILURE;
             }
 
-            $this->progress->done("Inertia + {$label} instalado");
+            $this->useWelcomePage($target);
+            $this->progress->done("Inertia + {$label} publicado");
             $this->progress->start('Verificando a instalação');
         }
 
@@ -609,7 +623,7 @@ final class NewCommand
         $o->line('    ' . $o->style('# configure o banco de dados em config/system.php', 'muted'));
         $o->line('    ' . $o->style('php mucrm migrate', 'white', 'bold'));
 
-        if ($this->stack !== null) {
+        if ($this->stack !== 'php') {
             $o->line('    ' . $o->style('npm install', 'white', 'bold'));
             $o->line('    ' . $o->style('npm run dev', 'white', 'bold') . $o->style('   # em produção: npm run build', 'muted'));
         }
@@ -622,10 +636,78 @@ final class NewCommand
         $o->line();
     }
 
+    /**
+     * Pergunta a stack quando há um terminal de verdade; fora dele (CI, script), php.
+     */
+    private function askStack(): string
+    {
+        if (!$this->output->terminal()->interactive() || !Terminal::isTty(STDIN)) {
+            return 'php';
+        }
+
+        $o = $this->output;
+        $o->line('  ' . $o->style('Stack das views', 'white', 'bold'));
+        $o->line('    ' . $o->style('1', 'brand', 'bold') . ') PHP     views .mucrm.php, sem build ' . $o->style('(padrão)', 'muted'));
+        $o->line('    ' . $o->style('2', 'brand', 'bold') . ') Vue     Inertia + Vue');
+        $o->line('    ' . $o->style('3', 'brand', 'bold') . ') React   Inertia + React');
+
+        $choices = ['' => 'php', '1' => 'php', '2' => 'vue', '3' => 'react', 'php' => 'php', 'vue' => 'vue', 'react' => 'react'];
+
+        while (true) {
+            $o->write('  Escolha [1]: ');
+            $answer = fgets(STDIN);
+
+            if ($answer === false) {
+                $o->line();
+
+                return 'php';
+            }
+
+            $answer = strtolower(trim($answer));
+
+            if (isset($choices[$answer])) {
+                $o->line();
+
+                return $choices[$answer];
+            }
+        }
+    }
+
+    /**
+     * No projeto recém-criado com Vue/React, a home passa a renderizar a página Welcome.
+     * Só troca a linha original do skeleton; um handler diferente não é tocado.
+     */
+    private function useWelcomePage(string $target): void
+    {
+        $path = $target . '/app/http/web/handlers/home_handler.php';
+        $source = is_file($path) ? (string) file_get_contents($path) : '';
+        $old = "return \$this->view('home')->title('Bem-vindo ao MUCRM');";
+
+        if (substr_count($source, $old) !== 1) {
+            return;
+        }
+
+        $eol = str_contains($source, "\r\n") ? "\r\n" : "\n";
+        $indent = '        ';
+        $new = "\$this->title('Bem-vindo ao MUCRM');" . $eol . $eol
+            . $indent . "return inertia('Welcome', [" . $eol
+            . $indent . "    'framework' => \\Composer\\InstalledVersions::getPrettyVersion('devkavod/mucrm-framework')," . $eol
+            . $indent . ']);';
+
+        $source = str_replace($old, $new, $source);
+        $source = str_replace(
+            'Página inicial: renderiza themes/{tema}/php/home.mucrm.php dentro de _layouts/app.',
+            'Página inicial: a página Welcome do Inertia (themes/{tema}/' . $this->stack . '/pages/Welcome).',
+            $source
+        );
+
+        file_put_contents($path, $source);
+    }
+
     private function invalid(string $message): int
     {
         $this->output->error($message);
-        $this->output->hint('Uso: mucrm new <nome> [--vue|--react] [--verbose]');
+        $this->output->hint('Uso: mucrm new <nome> [--php|--vue|--react] [--verbose]');
         $this->output->line();
 
         return Installer::INVALID;
@@ -666,8 +748,10 @@ final class NewCommand
         $o->line('    mucrm new <nome> [opções]');
         $o->line();
         $o->section('Opções');
-        $o->line('    ' . $o->style('    --vue', 'white', 'bold') . '       Frontend com Inertia + Vue (php mucrm inertia:install vue)');
-        $o->line('    ' . $o->style('    --react', 'white', 'bold') . '     Frontend com Inertia + React');
+        $o->line('    ' . $o->style('    --php', 'white', 'bold') . '       Stack php: views .mucrm.php, sem build (padrão)');
+        $o->line('    ' . $o->style('    --vue', 'white', 'bold') . '       Stack vue: Inertia + Vue (php mucrm publish:inertia vue)');
+        $o->line('    ' . $o->style('    --react', 'white', 'bold') . '     Stack react: Inertia + React (php mucrm publish:inertia react)');
+        $o->line('    ' . $o->style('    --stack=', 'white', 'bold') . '    O mesmo, por nome: --stack=php|vue|react');
         $o->line('    ' . $o->style('-v, --verbose', 'white', 'bold') . '   Mostra a saída completa do Composer');
         $o->line('    ' . $o->style('    --no-ansi', 'white', 'bold') . '   Sem cores nem animações');
         $o->line();

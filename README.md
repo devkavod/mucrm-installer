@@ -49,12 +49,18 @@ php mucrm migrate
 # sirva a pasta pelo Apache com mod_rewrite (ex.: XAMPP); o .htaccess já vem pronto
 ```
 
-Com frontend em Vue ou React (Inertia), passe `--vue` ou `--react` e depois rode
-`npm install` e `npm run dev` na pasta do projeto (requer Node.js 20.19+ ou 22.12+):
+O instalador pergunta a stack das views: **PHP** (padrão, views `.mucrm.php` sem build),
+**Vue** ou **React** (Inertia). Para não perguntar, passe `--php`, `--vue` ou `--react`
+(ou `--stack=`). Com Vue ou React, ele roda `php mucrm publish:inertia vue|react` no
+projeto criado; depois, rode `npm install` e `npm run dev` na pasta do projeto (requer
+Node.js 20.19+ ou 22.12+):
 
 ```bash
 mucrm new meu-projeto --vue
 ```
+
+Fora de um terminal (CI, scripts), sem opção, a stack é `php`. Dá para trocar depois, sem
+recriar o projeto: `php mucrm publish:inertia vue` dentro dele.
 
 | Comando            | Descrição                                                    |
 |--------------------|--------------------------------------------------------------|
@@ -65,8 +71,10 @@ mucrm new meu-projeto --vue
 
 | Opção             | Descrição                                                     |
 |-------------------|---------------------------------------------------------------|
-| `--vue`           | `new`: frontend com Inertia + Vue (`php mucrm inertia:install vue`) |
-| `--react`         | `new`: frontend com Inertia + React                           |
+| `--php`           | `new`: stack php, views `.mucrm.php` sem build (padrão)       |
+| `--vue`           | `new`: stack vue (`php mucrm publish:inertia vue`)            |
+| `--react`         | `new`: stack react (`php mucrm publish:inertia react`)        |
+| `--stack=`        | `new`: o mesmo, por nome (`--stack=php\|vue\|react`)          |
 | `-v`, `--verbose` | `new`: mostra a saída completa do Composer, em vez das etapas |
 | `--no-ansi`       | Sem cores nem animações (logs, CI)                            |
 | `--ansi`          | Força cores mesmo com a saída redirecionada                   |
