@@ -18,6 +18,8 @@ use MUCRM\Installer\Support\Process;
  *
  * A saída do Composer vai para um log; as etapas mostradas na tela são as que o próprio
  * Composer anuncia nesse log (nada é simulado). Com --verbose, a saída dele aparece inteira.
+ *
+ * Com --vue ou --react, roda "php mucrm inertia:install <stack>" no projeto criado.
  */
 final class NewCommand
 {
@@ -35,6 +37,9 @@ final class NewCommand
     ];
 
     private bool $interrupted = false;
+
+    /** Frontend Inertia pedido (--vue / --react), ou null. */
+    private ?string $stack = null;
 
     private Progress $progress;
 
@@ -65,6 +70,15 @@ final class NewCommand
 
             if (in_array($arg, ['--verbose', '-v', '-vv', '-vvv'], true)) {
                 $verbose = true;
+                continue;
+            }
+
+            if ($arg === '--vue' || $arg === '--react') {
+                if ($this->stack !== null && $this->stack !== substr($arg, 2)) {
+                    return $this->invalid('Escolha só um frontend: --vue ou --react.');
+                }
+
+                $this->stack = substr($arg, 2);
                 continue;
             }
 
@@ -301,6 +315,26 @@ final class NewCommand
             $this->output->line();
 
             return Installer::FAILURE;
+        }
+
+        if ($this->stack !== null) {
+            $this->progress->done('Engine verificado');
+            $label = $this->stack === 'vue' ? 'Vue' : 'React';
+            $this->progress->start("Instalando Inertia + {$label}");
+
+            [$inertiaCode, $inertiaOutput] = Process::capture([PHP_BINARY, 'mucrm', 'inertia:install', $this->stack], $target);
+
+            if ($inertiaCode !== 0) {
+                $this->progress->fail();
+                $this->report('ERRO', 'red', "O projeto foi criado, mas \"php mucrm inertia:install {$this->stack}\" falhou.", null, $inertiaOutput, null);
+                $this->output->hint("A pasta {$name} foi mantida para análise.");
+                $this->output->line();
+
+                return Installer::FAILURE;
+            }
+
+            $this->progress->done("Inertia + {$label} instalado");
+            $this->progress->start('Verificando a instalação');
         }
 
         $system = @file_get_contents($target . '/config/system.php');
@@ -574,6 +608,12 @@ final class NewCommand
         $o->line('    ' . $o->style("cd {$name}", 'white', 'bold'));
         $o->line('    ' . $o->style('# configure o banco de dados em config/system.php', 'muted'));
         $o->line('    ' . $o->style('php mucrm migrate', 'white', 'bold'));
+
+        if ($this->stack !== null) {
+            $o->line('    ' . $o->style('npm install', 'white', 'bold'));
+            $o->line('    ' . $o->style('npm run dev', 'white', 'bold') . $o->style('   # em produção: npm run build', 'muted'));
+        }
+
         $o->line('    ' . $o->style('# sirva a pasta pelo Apache com mod_rewrite (o .htaccess já vem pronto)', 'muted'));
         $o->line();
         $o->line('  ' . $o->style('Documentação', 'slate') . '  ' . $o->style('https://mucrm.com.br/docs', 'brand'));
@@ -585,7 +625,7 @@ final class NewCommand
     private function invalid(string $message): int
     {
         $this->output->error($message);
-        $this->output->hint('Uso: mucrm new <nome> [--verbose]');
+        $this->output->hint('Uso: mucrm new <nome> [--vue|--react] [--verbose]');
         $this->output->line();
 
         return Installer::INVALID;
@@ -626,6 +666,8 @@ final class NewCommand
         $o->line('    mucrm new <nome> [opções]');
         $o->line();
         $o->section('Opções');
+        $o->line('    ' . $o->style('    --vue', 'white', 'bold') . '       Frontend com Inertia + Vue (php mucrm inertia:install vue)');
+        $o->line('    ' . $o->style('    --react', 'white', 'bold') . '     Frontend com Inertia + React');
         $o->line('    ' . $o->style('-v, --verbose', 'white', 'bold') . '   Mostra a saída completa do Composer');
         $o->line('    ' . $o->style('    --no-ansi', 'white', 'bold') . '   Sem cores nem animações');
         $o->line();

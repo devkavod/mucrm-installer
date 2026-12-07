@@ -49,6 +49,13 @@ php mucrm migrate
 # sirva a pasta pelo Apache com mod_rewrite (ex.: XAMPP); o .htaccess já vem pronto
 ```
 
+Com frontend em Vue ou React (Inertia), passe `--vue` ou `--react` e depois rode
+`npm install` e `npm run dev` na pasta do projeto (requer Node.js 20.19+ ou 22.12+):
+
+```bash
+mucrm new meu-projeto --vue
+```
+
 | Comando            | Descrição                                                    |
 |--------------------|--------------------------------------------------------------|
 | `mucrm new <nome>` | Cria o projeto na pasta `<nome>`                             |
@@ -58,6 +65,8 @@ php mucrm migrate
 
 | Opção             | Descrição                                                     |
 |-------------------|---------------------------------------------------------------|
+| `--vue`           | `new`: frontend com Inertia + Vue (`php mucrm inertia:install vue`) |
+| `--react`         | `new`: frontend com Inertia + React                           |
 | `-v`, `--verbose` | `new`: mostra a saída completa do Composer, em vez das etapas |
 | `--no-ansi`       | Sem cores nem animações (logs, CI)                            |
 | `--ansi`          | Força cores mesmo com a saída redirecionada                   |
