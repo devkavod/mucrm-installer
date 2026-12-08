@@ -536,7 +536,7 @@ final class NewCommand
         $required = [
             'composer.json',
             'mucrm',
-            'index.php',
+            'public/index.php',
             'bootstrap/app.php',
             'config/system.php',
             'vendor/autoload.php',
@@ -628,7 +628,7 @@ final class NewCommand
             $o->line('    ' . $o->style('npm run dev', 'white', 'bold') . $o->style('   # em produção: npm run build', 'muted'));
         }
 
-        $o->line('    ' . $o->style('# sirva a pasta pelo Apache com mod_rewrite (o .htaccess já vem pronto)', 'muted'));
+        $o->line('    ' . $o->style('php mucrm serve', 'white', 'bold') . $o->style('   # http://127.0.0.1:8000 (ou pelo Apache/XAMPP)', 'muted'));
         $o->line();
         $o->line('  ' . $o->style('Documentação', 'slate') . '  ' . $o->style('https://mucrm.com.br/docs', 'brand'));
         $o->line();

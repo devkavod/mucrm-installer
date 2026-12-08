@@ -46,7 +46,7 @@ mucrm new meu-projeto
 cd meu-projeto
 # configure o banco de dados em config/system.php
 php mucrm migrate
-# sirva a pasta pelo Apache com mod_rewrite (ex.: XAMPP); o .htaccess já vem pronto
+php mucrm serve    # http://127.0.0.1:8000 (ou pelo Apache/XAMPP: o .htaccess já vem pronto)
 ```
 
 O instalador pergunta a stack das views: **PHP** (padrão, views `.mucrm.php` sem build),
