@@ -1,15 +1,14 @@
 {
     "name": "devkavod/mucrm-installer",
-    "description": "Instalador do MUCRM Game Framework: cria novos projetos com `mucrm new`.",
+    "description": "O instalador de aplicações do MUCRM Framework.",
     "type": "library",
     "license": "MIT",
     "homepage": "https://mucrm.com.br",
     "keywords": [
         "mucrm",
-        "installer",
-        "skeleton",
         "framework",
-        "game-framework"
+        "installer",
+        "cli"
     ],
     "authors": [
         {
