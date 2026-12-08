@@ -8,7 +8,20 @@
         "mucrm",
         "framework",
         "installer",
-        "cli"
+        "cli",
+        "console",
+        "scaffolding",
+        "new-project",
+        "php",
+        "php-framework",
+        "inertia",
+        "vue",
+        "react",
+        "game",
+        "game-framework",
+        "game-server",
+        "mmorpg",
+        "mu-online"
     ],
     "authors": [
         {
