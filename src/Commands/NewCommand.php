@@ -351,8 +351,12 @@ final class NewCommand
             $this->progress->start('Verificando a instalação');
         }
 
+        // A chave fica no .env (skeleton 2.2+) ou, em skeletons antigos, no config/system.php.
+        $env = @file_get_contents($target . '/.env');
         $system = @file_get_contents($target . '/config/system.php');
-        $keyMissing = is_string($system) && preg_match("/'app_key'\s*=>\s*''/", $system);
+        $keyMissing = is_string($env)
+            ? !preg_match('/^APP_KEY=\S+/m', $env)
+            : is_string($system) && preg_match("/'app_key'\s*=>\s*''/", $system);
 
         $this->progress->done($keyMissing ? 'Instalação verificada' : 'Instalação verificada (engine e app_key)');
         @unlink($log);
@@ -606,7 +610,7 @@ final class NewCommand
 
         if ($keyMissing) {
             $o->line();
-            $o->warning('A app_key ficou vazia em config/system.php. Gere uma com:');
+            $o->warning('A app_key ficou vazia. Gere uma com:');
             $o->hint("cd {$name} && php mucrm key:generate");
         }
 
@@ -620,7 +624,7 @@ final class NewCommand
         $o->section('Próximos passos');
         $o->line();
         $o->line('    ' . $o->style("cd {$name}", 'white', 'bold'));
-        $o->line('    ' . $o->style('# configure o banco de dados em config/system.php', 'muted'));
+        $o->line('    ' . $o->style('# configure o banco de dados no .env', 'muted'));
         $o->line('    ' . $o->style('php mucrm migrate', 'white', 'bold'));
 
         if ($this->stack !== 'php') {

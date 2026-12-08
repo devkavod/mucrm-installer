@@ -44,7 +44,7 @@ composer global config bin-dir --absolute
 ```bash
 mucrm new meu-projeto
 cd meu-projeto
-# configure o banco de dados em config/system.php
+# configure o banco de dados no .env
 php mucrm migrate
 php mucrm serve    # http://127.0.0.1:8000 (ou pelo Apache/XAMPP: o .htaccess já vem pronto)
 ```
