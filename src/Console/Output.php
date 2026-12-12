@@ -6,7 +6,7 @@ namespace MUCRM\Installer\Console;
  * Escrita no terminal com a identidade visual do MUCRM.
  *
  * Paleta tirada do logo: azul da marca (gradiente #0090ff → #0020ff) e cinza-azulado do
- * "GAME FRAMEWORK". Erros e avisos vão para o stderr; o resto, para o stdout.
+ * "FRAMEWORK PHP". Erros e avisos vão para o stderr; o resto, para o stdout.
  * Sem cores (NO_COLOR, --no-ansi, saída redirecionada), os estilos viram texto puro.
  */
 final class Output

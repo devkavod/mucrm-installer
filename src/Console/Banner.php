@@ -73,7 +73,7 @@ final class Banner
                 $output->line('  ' . $output->style($line, $color, 'bold'));
             }
 
-            $output->line('  ' . $output->style(self::spaced('GAME FRAMEWORK'), 'slate'));
+            $output->line('  ' . $output->style(self::spaced('FRAMEWORK PHP'), 'slate'));
             $output->line();
         } else {
             $width = 36;
@@ -112,7 +112,7 @@ final class Banner
         return $lines;
     }
 
-    /** "GAME" → "G A M E", como no logo. */
+    /** "FRAMEWORK" → "F R A M E W O R K", como no logo. */
     private static function spaced(string $text): string
     {
         return implode(' ', str_split($text));
